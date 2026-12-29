@@ -9,7 +9,9 @@
     "FluidRendererMixin",
     "GameRendererMixin",
     "IrisPipelineMixin",${versionMixins}
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "PlayerSocialManagerMixin",
+    "UserApiServiceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

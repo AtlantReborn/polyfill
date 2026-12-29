@@ -38,6 +38,7 @@ and all of it disappears from your screen.
 - **The same picture.** The shader pack's fog, bloom and tone mapping never touch the interface.
 - **No lag behind the server.** New menus appear without a mod update.
 - **Out of the way.** With shaders off the game looks exactly as it does without the mod.
+- **No emote freezes.** The game no longer stops for half a second when someone nearby starts an Emotecraft emote.
 
 ## Install
 
@@ -67,7 +68,8 @@ PolyFill itself does not need Fabric API.
 <details>
 <summary><b>Do I need it if I play without shaders?</b></summary>
 
-No. Without a shader pack the server UI already works, and the mod changes nothing.
+Not for the interface: without a shader pack it already works. The mod still removes the freezes next to players
+who use Emotecraft emotes.
 </details>
 
 <details>
