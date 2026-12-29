@@ -22,14 +22,18 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.state.LevelRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.entity.Entity;
 *///?}
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ServerUiPass {
 
@@ -46,11 +50,41 @@ public final class ServerUiPass {
     }
     *///?}
 
+    private static final Set<BlockPos> HIDDEN = ConcurrentHashMap.newKeySet();
+    private static volatile boolean fluidsSeen;
+
     private static final Matrix4f VIEW = new Matrix4f();
     private static final Matrix4f PROJECTION = new Matrix4f();
 
     private ServerUiPass() {
     }
+
+    public static boolean skips(Entity entity) {
+        return fluidsSeen && ServerUi.hides(entity) && IrisCompat.shaderPackInUse();
+    }
+
+    public static boolean skips(BlockState state, BlockPos pos) {
+        if (!fluidsSeen) {
+            fluidsSeen = true;
+        }
+        return ServerUi.hides(state) && HIDDEN.contains(pos) && IrisCompat.shaderPackInUse();
+    }
+
+    public static void remember(BlockState state, BlockPos pos) {
+        if (ServerUi.hides(state)) {
+            HIDDEN.add(pos.immutable());
+        }
+    }
+
+    //? if >=1.21.9 {
+    public static boolean skipsShadow(EntityRenderState state) {
+        return ServerUi.matches(state) && IrisCompat.shadowPass();
+    }
+    //?} else {
+    /*public static boolean skipsShadow(Entity entity, float partialTick) {
+        return ServerUi.matches(entity, partialTick) && IrisCompat.shadowPass();
+    }
+    *///?}
 
     private static void splitMatrices(Matrix4fc projection, Matrix4fc modelView, Matrix4fc rotation) {
         VIEW.set(rotation);

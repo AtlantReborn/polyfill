@@ -2,7 +2,7 @@ package dev.atlant.polyfill.mixin;
 
 //? if <1.21.9
 //import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-//? if >=1.21.6 && <26.1
+//? if <26.1
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.atlant.polyfill.render.ServerUiPass;
@@ -18,10 +18,8 @@ import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-//? if >=1.21.6 {
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
@@ -53,6 +51,16 @@ public abstract class LevelRendererMixin {
     private boolean polyfill$captureServerUi(LevelRenderer self, Entity entity, double x, double y, double z,
                                              float partialTick, PoseStack poseStack, MultiBufferSource buffers) {
         return !ServerUiPass.capture(entity, x, y, z, partialTick);
+    }
+    *///?}
+
+    //? if <1.21.9 {
+    /*@Inject(method = "renderEntity", at = @At("HEAD"), cancellable = true)
+    private void polyfill$skipShadow(CallbackInfo ci, @Local(argsOnly = true) Entity entity,
+                                     @Local(argsOnly = true) float partialTick) {
+        if (ServerUiPass.skipsShadow(entity, partialTick)) {
+            ci.cancel();
+        }
     }
     *///?}
 }

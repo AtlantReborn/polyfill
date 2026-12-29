@@ -4,6 +4,9 @@
   "package": "dev.atlant.polyfill.mixin",
   "compatibilityLevel": "${java}",
   "client": [
+    "ClientLevelMixin",
+    "EntityRenderDispatcherMixin",
+    "FluidRendererMixin",
     "GameRendererMixin",
     "IrisPipelineMixin",${versionMixins}
     "LevelRendererMixin"

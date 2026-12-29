@@ -12,6 +12,7 @@ public final class IrisCompat {
     private static boolean resolved;
     private static Object api;
     private static Method shaderPackInUse;
+    private static Method shadowPass;
 
     private IrisCompat() {
     }
@@ -21,9 +22,16 @@ public final class IrisCompat {
     }
 
     public static boolean shaderPackInUse() {
-        if (!resolve()) return false;
+        return resolve() && ask(shaderPackInUse);
+    }
+
+    public static boolean shadowPass() {
+        return resolve() && ask(shadowPass);
+    }
+
+    private static boolean ask(Method question) {
         try {
-            return (boolean) shaderPackInUse.invoke(api);
+            return (boolean) question.invoke(api);
         } catch (Throwable error) {
             PolyfillMod.logger().warn("Iris API отвалилось, считаем что шейдерпак выключен", error);
             shaderPackInUse = null;
@@ -38,6 +46,7 @@ public final class IrisCompat {
         try {
             final Class<?> apiClass = Class.forName(API_CLASS);
             api = apiClass.getMethod("getInstance").invoke(null);
+            shadowPass = apiClass.getMethod("isRenderingShadowPass");
             shaderPackInUse = apiClass.getMethod("isShaderPackInUse");
             PolyfillMod.logger().info("Iris найден, API v0 подключено.");
             return true;
