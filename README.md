@@ -79,8 +79,17 @@ No. It only brings back what you already see without shaders: the server interfa
 <details>
 <summary><b>The UI is still missing. What should I check?</b></summary>
 
-Make sure the server resource pack is accepted and loaded. If the UI works with shaders off and not with shaders on, open an
-[issue](https://github.com/AtlantReborn/PolyFill/issues) with the shader pack name and `latest.log`.
+Make sure the mod is turned on in its settings and the server resource pack is accepted and loaded. If the UI works
+with shaders off and not with shaders on, open an [issue](https://github.com/AtlantReborn/PolyFill/issues) with the
+shader pack name and `latest.log`.
+</details>
+
+<details>
+<summary><b>Can I turn it off without removing it?</b></summary>
+
+Yes. With [Mod Menu](https://modrinth.com/mod/modmenu) installed, open the mod list, pick PolyFill and press the
+settings button. It takes effect at once. Without Mod Menu, set `enabled=false` in `config/polyfill.properties` and
+restart the game.
 </details>
 
 <details>

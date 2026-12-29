@@ -17,6 +17,9 @@
   "entrypoints": {
     "client": [
       "dev.atlant.polyfill.PolyfillMod"
+    ],
+    "modmenu": [
+      "dev.atlant.polyfill.compat.ModMenuCompat"
     ]
   },
   "mixins": [

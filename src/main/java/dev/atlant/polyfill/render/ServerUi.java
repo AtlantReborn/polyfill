@@ -1,6 +1,7 @@
 package dev.atlant.polyfill.render;
 
 import com.mojang.math.Transformation;
+import dev.atlant.polyfill.settings.Settings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
@@ -62,7 +63,7 @@ public final class ServerUi {
 
     public static boolean keepOverlay() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && Math.abs(player.getYRot() - ANGLE) < ANGLE_RANGE;
+        return Settings.enabled() && player != null && Math.abs(player.getYRot() - ANGLE) < ANGLE_RANGE;
     }
 
     //? if >=1.21.9 {

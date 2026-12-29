@@ -4,6 +4,8 @@ mod.name = "PolyFill"
 mod.version = "1.0.1"
 
 deps.fabric_loader = "0.19.3"
+# Нужен только API экрана настроек, до 1.21.11 он один и тот же.
+deps.modmenu = "11.0.5"
 loomx.loom_version = "1.17.17"
 
 ["1.21.1"]
@@ -29,3 +31,4 @@ mod.mc_compat = "1.21.11"
 
 ["26.1.x"]
 mod.mc_compat = "~26.1"
+deps.modmenu = "18.0.2"

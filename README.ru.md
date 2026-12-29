@@ -79,8 +79,17 @@
 <details>
 <summary><b>Интерфейса всё равно нет. Что проверить?</b></summary>
 
-Проверь, что ресурспак сервера принят и загружен. Если без шейдерпака интерфейс есть, а с ним нет, заведи
-[issue](https://github.com/AtlantReborn/PolyFill/issues) с названием шейдерпака и файлом `latest.log`.
+Проверь, что мод включён в настройках, а ресурспак сервера принят и загружен. Если без шейдерпака интерфейс
+есть, а с ним нет, заведи [issue](https://github.com/AtlantReborn/PolyFill/issues) с названием шейдерпака и файлом
+`latest.log`.
+</details>
+
+<details>
+<summary><b>Можно ли выключить мод, не удаляя его?</b></summary>
+
+Да. Если стоит [Mod Menu](https://modrinth.com/mod/modmenu), открой список модов, выбери PolyFill и нажми кнопку
+настроек. Действует сразу. Без Mod Menu поставь `enabled=false` в файле `config/polyfill.properties` и перезапусти
+игру.
 </details>
 
 <details>

@@ -21,7 +21,7 @@ public final class VehicleLightGlow {
             return false;
         }
         //? if >=26.2 {
-        /*return true;
+        /*return dev.atlant.polyfill.settings.Settings.enabled();
         *///?} else
         return IrisCompat.shaderPackInUse();
     }

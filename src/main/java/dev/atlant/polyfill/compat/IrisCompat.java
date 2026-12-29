@@ -1,6 +1,7 @@
 package dev.atlant.polyfill.compat;
 
 import dev.atlant.polyfill.PolyfillMod;
+import dev.atlant.polyfill.settings.Settings;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.lang.reflect.Method;
@@ -22,11 +23,11 @@ public final class IrisCompat {
     }
 
     public static boolean shaderPackInUse() {
-        return resolve() && ask(shaderPackInUse);
+        return Settings.enabled() && resolve() && ask(shaderPackInUse);
     }
 
     public static boolean shadowPass() {
-        return resolve() && ask(shadowPass);
+        return Settings.enabled() && resolve() && ask(shadowPass);
     }
 
     private static boolean ask(Method question) {

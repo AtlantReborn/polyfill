@@ -28,14 +28,24 @@ val versionMixins = buildList {
     }
 }.joinToString("") { "\n    \"$it\"," }
 
+repositories {
+    maven("https://maven.terraformersmc.com/releases/") {
+        name = "TerraformersMC"
+        content { includeGroup("com.terraformersmc") }
+    }
+}
+
 dependencies {
     val loaderVersion: String = sc.properties["deps.fabric_loader"]
+    val modMenuVersion: String = sc.properties["deps.modmenu"]
 
     minecraft("com.mojang:minecraft:${sc.current.version}")
     // Mojang mappings, а не yarn: под 26.x yarn не выпускают вовсе.
     loomx.applyMojangMappings()
 
     modImplementation("net.fabricmc:fabric-loader:$loaderVersion")
+    // Mod Menu в jar не попадает: по его API он сам находит и открывает экран настроек.
+    modCompileOnly("com.terraformersmc:modmenu:$modMenuVersion") { isTransitive = false }
 }
 
 loom {

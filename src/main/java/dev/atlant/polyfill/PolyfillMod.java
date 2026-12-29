@@ -1,5 +1,6 @@
 package dev.atlant.polyfill;
 
+import dev.atlant.polyfill.settings.Settings;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,6 @@ public final class PolyfillMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("PolyFill загружен.");
+        LOGGER.info(Settings.enabled() ? "PolyFill загружен." : "PolyFill загружен, но выключен в настройках.");
     }
 }
