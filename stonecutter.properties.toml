@@ -1,7 +1,7 @@
 # Общие свойства и их версионные переопределения (таблицы по id узла).
 mod.id = "polyfill"
 mod.name = "PolyFill"
-mod.version = "1.0.0"
+mod.version = "1.0.1"
 
 deps.fabric_loader = "0.19.3"
 loomx.loom_version = "1.17.17"
