@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.atlant.polyfill.PolyfillMod;
-import dev.atlant.polyfill.compat.IrisCompat;
+import dev.atlant.polyfill.render.SceneDepth;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CompiledShaderProgram;
@@ -97,7 +97,7 @@ public final class VehicleLightPass {
             return;
         }
         captured = false;
-        if (disabled || !IrisCompat.shaderPackInUse()) {
+        if (disabled || !PolyfillMod.active()) {
             return;
         }
         try {
@@ -246,7 +246,7 @@ public final class VehicleLightPass {
         INVERSE_PROJECTION.get(64, data);
         MODEL_VIEW.get(128, data);
         INVERSE_MODEL_VIEW.get(192, data);
-        data.putInt(256, count).putInt(260, 0).putInt(264, 0).putInt(268, 0);
+        data.putInt(256, count).putInt(260, 0).putInt(264, SceneDepth.scaleForShader()).putInt(268, 0);
         for (int i = 0; i < count * STRIDE; i++) {
             data.putFloat(272 + i * 4, LIGHTS[i]);
         }

@@ -25,23 +25,27 @@ const int v11 = 16;
 const float v12 = 1.2;
 const float v13 = 0.3;
 const float v14 = 1.5;
-const float v15 = 0.45;
-const float v16 = 0.7;
+const float v15 = 1.0;
+const float v16 = 0.95;
 const float v17 = 2.5;
-const float v18 = 0.12;
-const float v19 = 0.9;
+const float v18 = 0.26;
+const float v19 = 0.03;
 const float v20 = 0.75;
 const float v21 = 0.35;
 const float v22 = 0.5;
 
 ivec2 v23;
+float v148;
+int v149;
 vec3 v24;
 mat3 v25;
 
 vec3 f0(ivec2 v26) {
     v26 = clamp(v26, ivec2(0), v23 - ivec2(1));
     float v27 = texelFetch(DepthSampler, v26, 0).r;
-    vec2 v28 = (vec2(v26) + 0.5) / vec2(v23);
+    vec2 v28 = vec2(v26) + 0.5;
+    if (v149 > 1) v28 = (floor(v28 * v148) + 0.5) / v148;
+    v28 /= vec2(v23);
     float v29 = (v4.y & 1) != 0 ? v27 : v27 * 2.0 - 1.0;
     vec4 v30 = v1 * vec4(v28 * 2.0 - 1.0, v29, 1.0);
     return v30.xyz / v30.w;
@@ -140,6 +144,30 @@ float f6(vec3 v32, vec3 v47, vec3 v48, vec3 v49, vec3 v50, vec3 v51, float v74, 
     return v80;
 }
 
+float f8(int v38) {
+    uint v133 = uint(v38) * 1664525u + 1013904223u;
+    v133 ^= v133 >> 16u;
+    v133 *= 73244475u;
+    v133 ^= v133 >> 15u;
+    return float(v133 & 65535u) / 65535.0;
+}
+
+float f9(float v81, int v134, int v135) {
+    float v63 = v81 * float(v134);
+    float v68 = floor(v63);
+    float v31 = v63 - v68;
+    v31 = v31 * v31 * (3.0 - 2.0 * v31);
+    int v38 = int(v68);
+    if (v38 >= v134) v38 -= v134;
+    int v45 = v38 + 1 >= v134 ? 0 : v38 + 1;
+    return mix(f8(v38 + v135), f8(v45 + v135), v31);
+}
+
+float f10(vec2 v62, vec2 v87, float v136, float v34) {
+    float v37 = clamp(1.0 - abs(dot(v62, v87)) / v34, 0.0, 1.0);
+    return exp(-abs(v62.x * v87.y - v62.y * v87.x) / v136) * v37 * v37;
+}
+
 vec3 f7(vec3 v86, vec3 v87, float v88, float v89, vec3 v90, float v91) {
     vec3 v92 = f2(v86);
     float v72 = -v92.z;
@@ -147,33 +175,54 @@ vec3 f7(vec3 v86, vec3 v87, float v88, float v89, vec3 v90, float v91) {
     vec4 v40 = v0 * vec4(v92, 1.0);
     if (v40.w <= 1e-3) return vec3(0.0);
     vec2 v93 = (v40.xy / v40.w * 0.5 + 0.5) * vec2(v23);
-    float v94 = clamp(v89 * v0[1][1] * 0.5 * float(v23.y) / v72, v17, v18 * float(v23.y));
-    float v27 = length(gl_FragCoord.xy - v93);
+    float v137 = v0[1][1] * 0.5 * float(v23.y) / v72;
+    float v94 = clamp(v89 * v137 + v19 * float(v23.y) * sqrt(v91), v17, v18 * float(v23.y));
+    vec2 v138 = gl_FragCoord.xy - v93;
+    float v27 = length(v138);
     if (v27 >= v94) return vec3(0.0);
     float v95 = smoothstep(v88, v88 + 0.6, dot(v87, normalize(v24 - v86)));
     if (v95 <= 0.0) return vec3(0.0);
-    float v45 = max(1.0, 0.3 * v94);
+    float v45 = clamp(0.15 * v137, 1.0, 0.03 * float(v23.y));
     float v96 = f3(v92);
     float v97 = (v20 + 0.01 * v72 * v96) / v96;
-    float v98 = 0.0;
+    vec2 v98 = vec2(0.0);
     for (int v38 = 0; v38 < 5; v38++) {
         vec2 v99 = v38 == 0 ? vec2(0.0) : (v38 == 1 ? vec2(v45, 0.0) : (v38 == 2 ? vec2(-v45, 0.0) : (v38 == 3 ? vec2(0.0, v45) : vec2(0.0, -v45))));
         vec2 v62 = v93 + v99;
         if (v62.x < 0.0 || v62.y < 0.0 || v62.x >= float(v23.x) || v62.y >= float(v23.y)) continue;
         float v44 = -f0(ivec2(v62)).z;
-        if (v44 > v72 - v97) v98 += 0.2;
+        if (v44 < v22) v98.y += 0.2;
+        else if (v44 > v72 - v97) v98.x += 0.2;
     }
-    if (v98 <= 0.0) return vec3(0.0);
+    float v139 = v98.y > 0.0 && v98.y < 0.9 ? v98.x / (1.0 - v98.y) : v98.x;
+    if (v139 <= 0.0) return vec3(0.0);
     float v83 = v27 / v94;
-    float v100 = exp(-v83 * v83 * 16.0);
-    float v101 = (1.0 - v83) * (1.0 - v83) * (1.0 - v83);
-    float v102 = v91 * v95 * v98 * (0.6 * v100 + 0.4 * v101) * v19;
-    return mix(v90, vec3(1.0), 0.6 * v100) * v102;
+    float v100 = (1.0 - v83 * v83) * (1.0 - v83 * v83);
+    float v101 = exp(-v83 * v83 * 90.0);
+    float v102 = v100 / (1.0 + 22.0 * v83 * v83);
+    float v81 = v27 < 0.5 ? 0.0 : fract(atan(v138.y, v138.x) * 0.1591549431 + 0.5);
+    float v140 = f9(v81, 83, 64);
+    float v141 = smoothstep(0.45, 0.85, 0.55 * f9(v81, 29, 0) + 0.45 * v140);
+    float v142 = v141 * exp(-1.7 * v83 / (0.35 + 0.65 * f9(v81, 17, 200))) * v100;
+    float v143 = smoothstep(0.3, 0.6, min(v90.r, min(v90.g, v90.b)) / max(max(v90.r, max(v90.g, v90.b)), 0.001));
+    float v144 = 0.0;
+    if (v143 > 0.0) {
+        v144 = 0.55 * f10(v138, vec2(1.0, 0.0), 0.010 * v94 + 0.5, v94)
+             + 0.28 * f10(v138, vec2(0.469471563, 0.882947593), 0.008 * v94 + 0.4, 0.6 * v94)
+             + 0.28 * f10(v138, vec2(-0.469471563, 0.882947593), 0.008 * v94 + 0.4, 0.6 * v94);
+    }
+    vec3 v145 = (vec3(v83) - vec3(0.66, 0.60, 0.54)) / 0.12;
+    v145 = exp(-v145 * v145) * ((0.35 + 0.65 * v140) * v100 * 0.10);
+    vec3 v146 = mix(v90, vec3(1.0), mix(0.6, 0.85, v143) * v101);
+    float v147 = 0.95 * v101 + 0.75 * v102 + 0.6 * v142 + v144 * v143;
+    return (v146 * v147 + v90 * v145) * (v91 * v95 * v139);
 }
 
 void main() {
     ivec2 v103 = ivec2(gl_FragCoord.xy);
     v23 = textureSize(DepthSampler, 0);
+    v148 = float(v4.z) * 0.001;
+    v149 = int(ceil(1.0 / v148 - 0.001));
     v24 = v3[3].xyz;
     v25 = mat3(v3);
 
@@ -214,13 +263,13 @@ void main() {
 
         if (v106 && distance(v32, v48) < v117.w) {
             if (!v109) {
-                vec3 v120 = f0(v103 + ivec2(1, 0));
-                vec3 v121 = f0(v103 - ivec2(1, 0));
-                vec3 v122 = f0(v103 + ivec2(0, 1));
-                vec3 v123 = f0(v103 - ivec2(0, 1));
+                vec3 v120 = f0(v103 + ivec2(v149, 0));
+                vec3 v121 = f0(v103 - ivec2(v149, 0));
+                vec3 v122 = f0(v103 + ivec2(0, v149));
+                vec3 v123 = f0(v103 - ivec2(0, v149));
 
-                bool v124 = v103.x == 0 || (v103.x < v23.x - 1 && abs(v120.z - v105.z) < abs(v105.z - v121.z));
-                bool v125 = v103.y == 0 || (v103.y < v23.y - 1 && abs(v122.z - v105.z) < abs(v105.z - v123.z));
+                bool v124 = v103.x < v149 || (v103.x < v23.x - v149 && abs(v120.z - v105.z) < abs(v105.z - v121.z));
+                bool v125 = v103.y < v149 || (v103.y < v23.y - v149 && abs(v122.z - v105.z) < abs(v105.z - v123.z));
 
                 vec3 v126 = v25 * (v124 ? v120 - v105 : v105 - v121);
                 vec3 v127 = v25 * (v125 ? v122 - v105 : v105 - v123);
@@ -246,7 +295,7 @@ void main() {
             vec3 v79 = normalize(v49);
             vec3 v60 = normalize(v51);
             float v129 = v21 + (1.0 - v21) * v91;
-            float v130 = v15 * (0.55 + 0.45 * v129);
+            float v130 = v15 * (v90.b > 0.3 * v90.r ? 1.0 : 0.85) * (0.55 + 0.45 * v129);
             v111 += f7(v48 - v51 - v79 * (0.5 * v74), v60, 0.05, v130, v90, v129);
             v111 += f7(v48 - v51 + v79 * (0.5 * v74), v60, 0.05, v130, v90, v129);
         }

@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.state.LevelRenderState;
 /*import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.Entity;
 *///?}
-//? if >=1.21.6 && <26.1
+//? if <26.1
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,11 +24,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
 
-    //? if >=1.21.6 && <26.1 {
+    //? if <26.1 {
     @Inject(method = "renderLevel", at = @At("HEAD"))
-    private void polyfill$rememberProjection(CallbackInfo ci,
-                                             @Local(argsOnly = true, ordinal = 1) Matrix4f projection) {
-        ServerUiPass.rememberProjection(projection);
+    private void polyfill$rememberMatrices(CallbackInfo ci,
+                                           @Local(argsOnly = true, ordinal = 0) Matrix4f view,
+                                           @Local(argsOnly = true, ordinal = 1) Matrix4f projection) {
+        ServerUiPass.rememberMatrices(view, projection);
     }
     //?}
 

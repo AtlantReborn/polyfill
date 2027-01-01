@@ -19,7 +19,7 @@
       "dev.atlant.polyfill.PolyfillMod"
     ],
     "modmenu": [
-      "dev.atlant.polyfill.compat.ModMenuCompat"
+      "dev.atlant.polyfill.config.ModMenuIntegration"
     ]
   },
   "mixins": [
@@ -29,5 +29,9 @@
     "fabricloader": ">=0.16",
     "minecraft": "${minecraft}",
     "java": ">=${java}"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
   }
 }

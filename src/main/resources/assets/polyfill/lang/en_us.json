@@ -1,4 +1,13 @@
 {
   "polyfill.settings.title": "PolyFill Settings",
-  "polyfill.settings.hint": "Turn it off to see the game as if the mod were not installed. With a shader pack on, the AtlantWorld interface and vehicle lights will disappear. No restart needed."
+  "polyfill.settings.hint": "Turn it off to see the game as if the mod were not installed. With a shader pack on, the AtlantWorld interface and vehicle lights will disappear. No restart needed.",
+  "polyfill.config.general": "General",
+  "polyfill.config.enabled": "Enable PolyFill",
+  "polyfill.config.enabled.tooltip": "If turned off, the mod changes nothing: with a shader pack on, the AtlantWorld interface and vehicle lights disappear again. Applies immediately.",
+  "polyfill.config.flashback_hud": "HUD in Flashback replays",
+  "polyfill.config.flashback_hud.tooltip": "Show the AtlantWorld interface when the replay camera views from the player who made the recording.",
+  "polyfill.config.flashback_hud_any": "Recorder's HUD in any camera",
+  "polyfill.config.flashback_hud_any.tooltip": "Show the whole HUD of the player who made the recording in the free camera and from other players too. Needs \"HUD in Flashback replays\" to be on.",
+  "polyfill.flashback.hud": "AtlantWorld HUD",
+  "polyfill.flashback.hud_any": "HUD in any camera"
 }

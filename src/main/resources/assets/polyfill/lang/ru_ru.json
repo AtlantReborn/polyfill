@@ -1,4 +1,13 @@
 {
   "polyfill.settings.title": "Настройки PolyFill",
-  "polyfill.settings.hint": "Выключи, чтобы увидеть игру так, будто мода нет. С шейдерпаком пропадут интерфейс AtlantWorld и свет машин. Перезапуск не нужен."
+  "polyfill.settings.hint": "Выключи, чтобы увидеть игру так, будто мода нет. С шейдерпаком пропадут интерфейс AtlantWorld и свет машин. Перезапуск не нужен.",
+  "polyfill.config.general": "Основное",
+  "polyfill.config.enabled": "Включить PolyFill",
+  "polyfill.config.enabled.tooltip": "Если выключить, мод ничего не меняет: с шейдерпаком интерфейс AtlantWorld и свет машин снова пропадут. Действует сразу.",
+  "polyfill.config.flashback_hud": "HUD в реплеях Flashback",
+  "polyfill.config.flashback_hud.tooltip": "Показывать интерфейс AtlantWorld, когда камера в реплее смотрит от лица игрока, который вёл запись.",
+  "polyfill.config.flashback_hud_any": "HUD записавшего игрока в любой камере",
+  "polyfill.config.flashback_hud_any.tooltip": "Показывать весь HUD записавшего игрока и в свободной камере, и от лица других игроков. Нужна включённая настройка «HUD в реплеях Flashback».",
+  "polyfill.flashback.hud": "HUD AtlantWorld",
+  "polyfill.flashback.hud_any": "HUD в любой камере"
 }

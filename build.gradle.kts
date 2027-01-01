@@ -1,5 +1,4 @@
 plugins {
-    // Выбирает вариант loom по версии узла: remap на обфусцированных (<26), обычный на 26+.
     id("dev.kikugie.loom-back-compat")
 }
 
@@ -8,7 +7,6 @@ val modName: String = sc.properties["mod.name"]
 val modVersion: String = sc.properties["mod.version"]
 val mcCompat: String = sc.properties["mod.mc_compat"]
 
-// group не задаём: его выставляет Stonecutter для узлов.
 version = "$modVersion+${sc.current.version}"
 base.archivesName = modId
 
@@ -22,6 +20,7 @@ val lightNode = legacyLightNode || sc.current.parsed >= "1.21.11"
 
 val versionMixins = buildList {
     if (sc.current.parsed < "1.21.9") add("LevelRendererInvoker")
+    else addAll(listOf("DisplayRendererMixin", "DisplayStateMixin"))
     if (lightNode) {
         addAll(listOf("DisplayInvoker", "ItemDisplayInvoker"))
         addAll(listOf("GameRendererLightMixin", "LevelRendererLightMixin", "MinecraftGlowMixin"))
@@ -29,36 +28,36 @@ val versionMixins = buildList {
 }.joinToString("") { "\n    \"$it\"," }
 
 repositories {
-    maven("https://maven.terraformersmc.com/releases/") {
-        name = "TerraformersMC"
-        content { includeGroup("com.terraformersmc") }
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") { name = "Modrinth" } }
+        filter { includeGroup("maven.modrinth") }
     }
 }
 
 dependencies {
     val loaderVersion: String = sc.properties["deps.fabric_loader"]
-    val modMenuVersion: String = sc.properties["deps.modmenu"]
 
     minecraft("com.mojang:minecraft:${sc.current.version}")
-    // Mojang mappings, а не yarn: под 26.x yarn не выпускают вовсе.
     loomx.applyMojangMappings()
 
     modImplementation("net.fabricmc:fabric-loader:$loaderVersion")
-    // Mod Menu в jar не попадает: по его API он сам находит и открывает экран настроек.
-    modCompileOnly("com.terraformersmc:modmenu:$modMenuVersion") { isTransitive = false }
+
+    val clothConfig: String = sc.properties["deps.cloth_config"]
+    val modMenu: String = sc.properties["deps.modmenu"]
+    modCompileOnly("maven.modrinth:cloth-config:$clothConfig")
+    modCompileOnly("maven.modrinth:modmenu:$modMenu")
 }
 
 loom {
     fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
 
     decompilerOptions.named("vineflower") {
-        options.put("mark-corresponding-synthetics", "1") // имена лямбд — полезно для миксинов
+        options.put("mark-corresponding-synthetics", "1")
     }
 
     runConfigs.all {
         preferGradleTask = true
         generateRunConfig = true
-        // Своя директория на версию: миры и options.txt между 1.21 и 26.x несовместимы.
         runDirectory = rootProject.file("run/${sc.current.project}")
     }
 }
@@ -79,6 +78,10 @@ tasks {
         options.encoding = "UTF-8"
     }
 
+    listOf("jar", "sourcesJar").forEach { name ->
+        named<Jar>(name) { from(rootProject.files("LICENSE", "NOTICE")) }
+    }
+
     processResources {
         val modProps = mapOf(
             "id" to modId,
@@ -95,7 +98,6 @@ tasks {
             expand("java" to "JAVA_${requiredJava.majorVersion}", "versionMixins" to versionMixins)
         }
 
-        // Лямбду фильтра Gradle в проверку актуальности не берёт: правишь схему ниже — меняй и этот ключ.
         inputs.property("vehicleLightsShader", if (legacyLightNode) "glsl150-lf" else if (lightNode) "as-is" else "none")
         if (!lightNode) {
             exclude("assets/polyfill/shaders/core/vehicle_lights.fsh")
@@ -105,7 +107,6 @@ tasks {
         } else {
             filesMatching("assets/polyfill/shaders/core/vehicle_lights.fsh") {
                 filter { line -> if (line.trimStart().startsWith("#version")) "#version 150" else line }
-                // построчный фильтр склеивает строки системным переводом строки, вернуть LF
                 filter(
                     mapOf("eol" to org.apache.tools.ant.filters.FixCrLfFilter.CrLf.newInstance("lf")),
                     org.apache.tools.ant.filters.FixCrLfFilter::class.java,

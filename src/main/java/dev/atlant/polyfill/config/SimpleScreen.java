@@ -1,4 +1,4 @@
-package dev.atlant.polyfill.settings;
+package dev.atlant.polyfill.config;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-public final class SettingsScreen extends Screen {
+final class SimpleScreen extends Screen {
 
     private static final int BUTTON_WIDTH = 200;
     private static final int TEXT_WIDTH = 300;
@@ -17,7 +17,7 @@ public final class SettingsScreen extends Screen {
 
     private final Screen parent;
 
-    public SettingsScreen(Screen parent) {
+    SimpleScreen(Screen parent) {
         super(Component.translatable("polyfill.settings.title"));
         this.parent = parent;
     }
@@ -29,9 +29,12 @@ public final class SettingsScreen extends Screen {
 
         LinearLayout contents = layout.addToContents(LinearLayout.vertical().spacing(GAP));
         contents.defaultCellSetting().alignHorizontallyCenter();
-        contents.addChild(CycleButton.onOffBuilder(Settings.enabled())
+        contents.addChild(CycleButton.onOffBuilder(ModConfig.get().enabled)
                 .create(0, 0, BUTTON_WIDTH, Button.DEFAULT_HEIGHT, Component.literal("PolyFill"),
-                        (button, value) -> Settings.enable(value)));
+                        (button, value) -> {
+                            ModConfig.get().enabled = value;
+                            ModConfig.save();
+                        }));
         contents.addChild(new MultiLineTextWidget(Component.translatable("polyfill.settings.hint"), font)
                 .setMaxWidth(Math.min(TEXT_WIDTH, width - 2 * GAP))
                 .setCentered(true));

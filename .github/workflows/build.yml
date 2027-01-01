@@ -11,7 +11,6 @@ on:
 permissions:
   contents: read
 
-# Новый пуш в ту же ветку отменяет сборку предыдущего.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -25,7 +24,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # Java 25 нужна узлу 26.1, остальным 21. Последняя в списке становится основной.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -44,7 +42,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Те же jar по одному, без архива: в этом режиме шаг принимает ровно один файл.
       - uses: actions/upload-artifact@v7
         with: { path: 'build/libs/*/*+1.21.1.jar', archive: false, if-no-files-found: error, retention-days: 14 }
       - uses: actions/upload-artifact@v7

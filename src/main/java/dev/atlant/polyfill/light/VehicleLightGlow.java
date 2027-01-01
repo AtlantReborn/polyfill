@@ -1,7 +1,8 @@
 //? if <1.21.2 || 1.21.4 || >=1.21.11 {
 package dev.atlant.polyfill.light;
 
-import dev.atlant.polyfill.compat.IrisCompat;
+import dev.atlant.polyfill.PolyfillMod;
+import dev.atlant.polyfill.config.ModConfig;
 import dev.atlant.polyfill.mixin.DisplayInvoker;
 import dev.atlant.polyfill.mixin.ItemDisplayInvoker;
 import net.minecraft.world.entity.Display;
@@ -13,7 +14,7 @@ public final class VehicleLightGlow {
     }
 
     public static boolean skips(Entity entity) {
-        if (!(entity instanceof Display.ItemDisplay display)) {
+        if (!ModConfig.get().enabled || !(entity instanceof Display.ItemDisplay display)) {
             return false;
         }
         if ((((DisplayInvoker) display).polyfill$glowColorOverride() & 0xFFFFFF) != VehicleLightMath.SKIP_KEY
@@ -21,9 +22,9 @@ public final class VehicleLightGlow {
             return false;
         }
         //? if >=26.2 {
-        /*return dev.atlant.polyfill.settings.Settings.enabled();
+        /*return true;
         *///?} else
-        return IrisCompat.shaderPackInUse();
+        return PolyfillMod.active();
     }
 }
 //?}

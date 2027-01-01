@@ -1,34 +1,46 @@
-# Общие свойства и их версионные переопределения (таблицы по id узла).
 mod.id = "polyfill"
 mod.name = "PolyFill"
-mod.version = "1.0.1"
+mod.version = "1.0.2"
 
 deps.fabric_loader = "0.19.3"
-# Нужен только API экрана настроек, до 1.21.11 он один и тот же.
-deps.modmenu = "11.0.5"
 loomx.loom_version = "1.17.17"
 
 ["1.21.1"]
 mod.mc_compat = ">=1.21 <=1.21.1"
+deps.cloth_config = "15.0.166+fabric"
+deps.modmenu = "11.0.5"
 
 ["1.21.3"]
 mod.mc_compat = ">=1.21.2 <=1.21.3"
+deps.cloth_config = "16.0.143+fabric"
+deps.modmenu = "12.0.1"
 
 ["1.21.4"]
 mod.mc_compat = "1.21.4"
+deps.cloth_config = "17.0.144+fabric"
+deps.modmenu = "13.0.4"
 
 ["1.21.5"]
 mod.mc_compat = "1.21.5"
+deps.cloth_config = "18.0.145+fabric"
+deps.modmenu = "14.0.2"
 
 ["1.21.8"]
 mod.mc_compat = ">=1.21.6 <=1.21.8"
+deps.cloth_config = "19.0.167+fabric"
+deps.modmenu = "15.0.2"
 
 ["1.21.10"]
 mod.mc_compat = ">=1.21.9 <=1.21.10"
+deps.cloth_config = "20.0.168+fabric"
+deps.modmenu = "16.0.1"
 
 ["1.21.11"]
 mod.mc_compat = "1.21.11"
+deps.cloth_config = "21.11.169+fabric"
+deps.modmenu = "17.0.1"
 
 ["26.1.x"]
 mod.mc_compat = "~26.1"
+deps.cloth_config = "26.1.170+fabric"
 deps.modmenu = "18.0.2"

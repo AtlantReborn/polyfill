@@ -6,6 +6,8 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.atlant.polyfill.PolyfillMod;
+import dev.atlant.polyfill.compat.FlashbackCompat;
 import dev.atlant.polyfill.compat.IrisCompat;
 //? if <1.21.9
 //import dev.atlant.polyfill.mixin.LevelRendererInvoker;
@@ -23,17 +25,15 @@ import net.minecraft.client.renderer.state.LevelRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class ServerUiPass {
 
@@ -45,13 +45,11 @@ public final class ServerUiPass {
     private static double cameraX;
     private static double cameraY;
     private static double cameraZ;
+    private static Entity hudOwner;
 
     private record Captured(Entity entity, float partialTick) {
     }
     *///?}
-
-    private static final Set<BlockPos> HIDDEN = ConcurrentHashMap.newKeySet();
-    private static volatile boolean fluidsSeen;
 
     private static final Matrix4f VIEW = new Matrix4f();
     private static final Matrix4f PROJECTION = new Matrix4f();
@@ -59,30 +57,13 @@ public final class ServerUiPass {
     private ServerUiPass() {
     }
 
-    public static boolean skips(Entity entity) {
-        return fluidsSeen && ServerUi.hides(entity) && IrisCompat.shaderPackInUse();
-    }
-
-    public static boolean skips(BlockState state, BlockPos pos) {
-        if (!fluidsSeen) {
-            fluidsSeen = true;
-        }
-        return ServerUi.hides(state) && HIDDEN.contains(pos) && IrisCompat.shaderPackInUse();
-    }
-
-    public static void remember(BlockState state, BlockPos pos) {
-        if (ServerUi.hides(state)) {
-            HIDDEN.add(pos.immutable());
-        }
-    }
-
     //? if >=1.21.9 {
     public static boolean skipsShadow(EntityRenderState state) {
-        return ServerUi.matches(state) && IrisCompat.shadowPass();
+        return PolyfillMod.active() && IrisCompat.shadowPass() && ServerUi.kind(state) != DisplayKind.NONE;
     }
     //?} else {
     /*public static boolean skipsShadow(Entity entity, float partialTick) {
-        return ServerUi.matches(entity, partialTick) && IrisCompat.shadowPass();
+        return PolyfillMod.active() && IrisCompat.shadowPass() && ServerUi.kind(entity, partialTick) != DisplayKind.NONE;
     }
     *///?}
 
@@ -91,10 +72,22 @@ public final class ServerUiPass {
         PROJECTION.set(projection).mul(modelView).mul(new Matrix4f(rotation).invert());
     }
 
-    //? if >=1.21.6 && <26.1 {
-    private static final Matrix4f WORLD_PROJECTION = new Matrix4f();
+    private static float partialTick(Entity entity) {
+        Minecraft client = Minecraft.getInstance();
+        //? if >=1.21.2 {
+        DeltaTracker time = client.getDeltaTracker();
+        //?} else {
+        /*DeltaTracker time = client.getTimer();
+        *///?}
+        return time.getGameTimeDeltaPartialTick(!client.level.tickRateManager().isEntityFrozen(entity));
+    }
 
-    public static void rememberProjection(Matrix4fc projection) {
+    //? if <26.1 {
+    private static final Matrix4f WORLD_PROJECTION = new Matrix4f();
+    private static final Matrix4f WORLD_VIEW = new Matrix4f();
+
+    public static void rememberMatrices(Matrix4fc view, Matrix4fc projection) {
+        WORLD_VIEW.set(view);
         WORLD_PROJECTION.set(projection);
     }
     //?}
@@ -102,11 +95,23 @@ public final class ServerUiPass {
     //? if >=1.21.9 {
     public static void capture(LevelRenderState level) {
         CAPTURED.clear();
-        if (!IrisCompat.shaderPackInUse()) {
+        if (FlashbackCompat.hidesServerUi()) {
+            level.entityRenderStates.removeIf(state -> DisplayKind.onScreen(ServerUi.kind(state)));
+        }
+        Entity owner = FlashbackCompat.hudOwner();
+        if (owner != null) {
+            level.entityRenderStates.removeIf(state -> ServerUi.kind(state) == DisplayKind.HUD);
+        }
+        if (PolyfillMod.active()) {
+            level.entityRenderStates.removeIf(state -> ServerUi.kind(state) != DisplayKind.NONE && CAPTURED.add(state));
+        }
+        camera = level.cameraRenderState;
+        if (owner != null) {
+            captureHud(owner);
+        }
+        if (CAPTURED.isEmpty()) {
             return;
         }
-        level.entityRenderStates.removeIf(state -> ServerUi.matches(state) && CAPTURED.add(state));
-        camera = level.cameraRenderState;
         //? if >=26.1 {
         /*Matrix4fc projection = camera.projectionMatrix;
         *///?} else {
@@ -114,6 +119,22 @@ public final class ServerUiPass {
         //?}
         splitMatrices(projection, RenderSystem.getModelViewStack(),
                 new Matrix4f().rotation(camera.orientation.conjugate(new Quaternionf())));
+    }
+
+    private static void captureHud(Entity owner) {
+        Minecraft client = Minecraft.getInstance();
+        Vec3 shift = camera.pos.subtract(owner.getEyePosition(partialTick(owner)));
+        for (Entity entity : client.level.entitiesForRendering()) {
+            float partialTick = partialTick(entity);
+            if (ServerUi.kind(entity, partialTick) != DisplayKind.HUD) {
+                continue;
+            }
+            EntityRenderState state = client.getEntityRenderDispatcher().extractEntity(entity, partialTick);
+            state.x += shift.x;
+            state.y += shift.y;
+            state.z += shift.z;
+            CAPTURED.add(state);
+        }
     }
 
     private static void render(Minecraft client) {
@@ -127,9 +148,26 @@ public final class ServerUiPass {
         client.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
         client.renderBuffers().bufferSource().endBatch();
     }
+
+    private static boolean nothingToDraw() {
+        return CAPTURED.isEmpty();
+    }
     //?} else {
     /*public static boolean capture(Entity entity, double x, double y, double z, float partialTick) {
-        if (!ServerUi.matches(entity, partialTick) || !IrisCompat.shaderPackInUse()) {
+        if (!PolyfillMod.watching()) {
+            return false;
+        }
+        int kind = ServerUi.kind(entity, partialTick);
+        if (kind == DisplayKind.NONE) {
+            return false;
+        }
+        if (DisplayKind.onScreen(kind) && FlashbackCompat.hidesServerUi()) {
+            return true;
+        }
+        if (kind == DisplayKind.HUD && FlashbackCompat.hudOwner() != null) {
+            return true;
+        }
+        if (!PolyfillMod.active()) {
             return false;
         }
         CAPTURED.add(new Captured(entity, partialTick));
@@ -148,7 +186,27 @@ public final class ServerUiPass {
             ((LevelRendererInvoker) client.levelRenderer).polyfill$renderEntity(captured.entity(),
                     cameraX, cameraY, cameraZ, captured.partialTick(), poseStack, buffers);
         }
+        if (hudOwner != null) {
+            Vec3 eye = hudOwner.getEyePosition(partialTick(hudOwner));
+            for (Entity entity : client.level.entitiesForRendering()) {
+                float partialTick = partialTick(entity);
+                if (ServerUi.kind(entity, partialTick) == DisplayKind.HUD) {
+                    ((LevelRendererInvoker) client.levelRenderer).polyfill$renderEntity(entity,
+                            eye.x, eye.y, eye.z, partialTick, poseStack, buffers);
+                }
+            }
+            hudOwner = null;
+        }
         buffers.endBatch();
+    }
+
+    private static boolean nothingToDraw() {
+        hudOwner = FlashbackCompat.hudOwner();
+        if (hudOwner != null) {
+            splitMatrices(WORLD_PROJECTION, WORLD_VIEW, new Matrix4f().rotation(
+                    Minecraft.getInstance().gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf())));
+        }
+        return CAPTURED.isEmpty() && hudOwner == null;
     }
     *///?}
 
@@ -158,7 +216,7 @@ public final class ServerUiPass {
     *///?} else {
     public static void draw(PerspectiveProjectionMatrixBuffer projection, GpuBufferSlice worldFog) {
     //?}
-        if (CAPTURED.isEmpty()) {
+        if (nothingToDraw()) {
             return;
         }
         GpuBufferSlice fog = RenderSystem.getShaderFog();
@@ -172,7 +230,7 @@ public final class ServerUiPass {
     }
     //?} else {
     /*public static void draw() {
-        if (CAPTURED.isEmpty()) {
+        if (nothingToDraw()) {
             return;
         }
         enableDepthWrite();

@@ -32,12 +32,19 @@ and all of it disappears from your screen.
 | Menu cursor | ✗ | ✓ |
 | Minimap | ✗ | ✓ |
 | Player body in the UI | ✗ | ✓ |
+| First-person guns and hands | ✗ | ✓ |
+| Driver and passenger bodies, fading car parts | ✗ | ✓ |
+| Tank tracks, bullet tracers, prompts next to cars | ✗ | ✓ |
 | Vehicle headlights, neon and beacons | ✗ | ✓ [*](#vehicle-lights) |
+| Server menus with a cursor, no black screen | ✗ | ✓ |
+| Car decals | ✗ | ✗ |
 
-- **Any shader pack.** Nothing is tuned for a particular one.
+- **Any Iris shader pack.** Including those that render the world at a reduced resolution. Packs made for Canvas
+  (such as Forget-Me-Not) do not work with Iris, with or without PolyFill.
 - **The same picture.** The shader pack's fog, bloom and tone mapping never touch the interface.
 - **No lag behind the server.** New menus appear without a mod update.
-- **Out of the way.** With shaders off the game looks exactly as it does without the mod.
+- **Out of the way.** With shaders off the game looks exactly as it does without the mod. Flashback replays are the
+  exception.
 - **No emote freezes.** The game no longer stops for half a second when someone nearby starts an Emotecraft emote.
 
 ## Install
@@ -69,7 +76,7 @@ PolyFill itself does not need Fabric API.
 <summary><b>Do I need it if I play without shaders?</b></summary>
 
 Not for the interface: without a shader pack it already works. The mod still removes the freezes next to players
-who use Emotecraft emotes.
+who use Emotecraft emotes, and it helps if you film Flashback replays.
 </details>
 
 <details>
@@ -90,8 +97,18 @@ shader pack name and `latest.log`.
 <summary><b>Can I turn it off without removing it?</b></summary>
 
 Yes. With [Mod Menu](https://modrinth.com/mod/modmenu) installed, open the mod list, pick PolyFill and press the
-settings button. It takes effect at once. Without Mod Menu, set `enabled=false` in `config/polyfill.properties` and
-restart the game.
+settings button. It takes effect at once. [Cloth Config](https://modrinth.com/mod/cloth-config) adds the replay
+settings to the same screen. Without Mod Menu, close the game and set `"enabled": false` in `config/polyfill.json`.
+</details>
+
+<details>
+<summary><b>Is the interface visible in Flashback replays?</b></summary>
+
+Yes, when you view from the player who made the recording. In the free camera and from other players it is hidden so
+it does not get in the way of filming. To see the recorder's HUD in any camera, turn on "HUD in any camera" in
+Flashback's visuals panel, the same option in the PolyFill settings or set `"flashbackHudAnyCamera": true` in
+`config/polyfill.json`. To hide it in first person too, turn off "HUD in Flashback replays" in the PolyFill settings
+or set `"flashbackHud": false` in `config/polyfill.json`. Works without shaders as well.
 </details>
 
 <details>
@@ -108,6 +125,12 @@ logo and the banner. Commits it took part in list Claude as a co-author.
 
 ## License
 
-[GPL-3.0](LICENSE). The AtlantWorld name and logo belong to AtlantWorld.
+Copyright © 2026 AtlantWorld and PolyFill contributors. Original project:
+[github.com/AtlantReborn/PolyFill](https://github.com/AtlantReborn/PolyFill)
+
+[GPL-3.0](LICENSE) with additional terms in [NOTICE](NOTICE). You may share and modify the mod, but you must credit
+AtlantWorld and link to the original project. Modified versions must be marked as modified.
+
+The AtlantWorld name and logo belong to AtlantWorld.
 
 <sub>Not an official Minecraft product. Not affiliated with Mojang, Microsoft or the Iris project.</sub>

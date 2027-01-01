@@ -1,6 +1,6 @@
 package dev.atlant.polyfill.mixin;
 
-import dev.atlant.polyfill.render.ServerUiPass;
+import dev.atlant.polyfill.render.MenuWater;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,6 +14,6 @@ public abstract class ClientLevelMixin {
 
     @Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))
     private void polyfill$rememberBlock(BlockPos pos, BlockState state, int flags, CallbackInfo ci) {
-        ServerUiPass.remember(state, pos);
+        MenuWater.remember(state, pos);
     }
 }

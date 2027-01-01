@@ -1,15 +1,12 @@
-# Gradle / Loom
 .gradle/
 build/
 run/
 remappedSrc/
 
-# IDE
 .idea/
 *.iml
 *.ipr
 *.iws
 .vscode/
 
-# OS
 .DS_Store

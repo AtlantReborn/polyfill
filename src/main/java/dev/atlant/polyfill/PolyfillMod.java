@@ -1,6 +1,8 @@
 package dev.atlant.polyfill;
 
-import dev.atlant.polyfill.settings.Settings;
+import dev.atlant.polyfill.compat.FlashbackCompat;
+import dev.atlant.polyfill.compat.IrisCompat;
+import dev.atlant.polyfill.config.ModConfig;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +17,17 @@ public final class PolyfillMod implements ClientModInitializer {
         return LOGGER;
     }
 
+    public static boolean active() {
+        return ModConfig.get().enabled && IrisCompat.shaderPackInUse();
+    }
+
+    public static boolean watching() {
+        return active() || FlashbackCompat.inReplay();
+    }
+
     @Override
     public void onInitializeClient() {
-        LOGGER.info(Settings.enabled() ? "PolyFill загружен." : "PolyFill загружен, но выключен в настройках.");
+        ModConfig.load();
+        LOGGER.info(ModConfig.get().enabled ? "PolyFill загружен." : "PolyFill загружен, но выключен в настройках.");
     }
 }

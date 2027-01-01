@@ -1,5 +1,6 @@
 package dev.atlant.polyfill.mixin;
 
+import dev.atlant.polyfill.render.MenuWater;
 import dev.atlant.polyfill.render.ServerUiPass;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -16,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderDispatcher.class)
-public abstract class EntityRenderDispatcherMixin {
+public abstract class EntityDispatcherMixin {
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private void polyfill$skipEntity(Entity entity, Frustum frustum, double x, double y, double z,
-                                     CallbackInfoReturnable<Boolean> cir) {
-        if (ServerUiPass.skips(entity)) {
+    private void polyfill$hideMenuMask(Entity entity, Frustum frustum, double x, double y, double z,
+                                       CallbackInfoReturnable<Boolean> cir) {
+        if (MenuWater.hides(entity)) {
             cir.setReturnValue(false);
         }
     }

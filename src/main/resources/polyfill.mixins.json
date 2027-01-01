@@ -4,13 +4,16 @@
   "package": "dev.atlant.polyfill.mixin",
   "compatibilityLevel": "${java}",
   "client": [
+    "CameraMixin",
     "ClientLevelMixin",
-    "EntityRenderDispatcherMixin",
-    "FluidRendererMixin",
+    "EntityDispatcherMixin",
+    "FlashbackPanelMixin",
     "GameRendererMixin",
     "IrisPipelineMixin",${versionMixins}
+    "LevelRendererEndMixin",
     "LevelRendererMixin",
     "PlayerSocialManagerMixin",
+    "SodiumFluidMixin",
     "UserApiServiceMixin"
   ],
   "injectors": {

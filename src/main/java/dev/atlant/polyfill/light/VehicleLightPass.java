@@ -16,7 +16,7 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import dev.atlant.polyfill.PolyfillMod;
-import dev.atlant.polyfill.compat.IrisCompat;
+import dev.atlant.polyfill.render.SceneDepth;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
@@ -78,7 +78,7 @@ public final class VehicleLightPass {
             return;
         }
         captured = false;
-        if (disabled || !IrisCompat.shaderPackInUse()) {
+        if (disabled || !PolyfillMod.active()) {
             return;
         }
         try {
@@ -143,7 +143,7 @@ public final class VehicleLightPass {
                     .putMat4f(INVERSE_PROJECTION)
                     .putMat4f(MODEL_VIEW)
                     .putMat4f(INVERSE_MODEL_VIEW)
-                    .putIVec4(count, 0, 0, 0);
+                    .putIVec4(count, 0, SceneDepth.scaleForShader(), 0);
             for (int i = 0; i < count * STRIDE; i += 4) {
                 builder.putVec4(LIGHTS[i], LIGHTS[i + 1], LIGHTS[i + 2], LIGHTS[i + 3]);
             }

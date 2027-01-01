@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.yggdrasil.YggdrasilUserApiService;
 import dev.atlant.polyfill.PolyfillMod;
-import dev.atlant.polyfill.settings.Settings;
+import dev.atlant.polyfill.config.ModConfig;
 //? if >=1.21.11 {
 import net.minecraft.util.Util;
 //?} else {
@@ -39,7 +39,7 @@ public abstract class UserApiServiceMixin {
     @WrapOperation(method = "isBlockedPlayer", require = 0, at = @At(value = "INVOKE",
             target = "Lcom/mojang/authlib/yggdrasil/YggdrasilUserApiService;fetchBlockList()Ljava/util/Set;"))
     private Set<UUID> polyfill$fetch(YggdrasilUserApiService service, Operation<Set<UUID>> original) {
-        return Settings.enabled() ? polyfill$fetchInBackground(service, original) : original.call(service);
+        return ModConfig.get().enabled ? polyfill$fetchInBackground(service, original) : original.call(service);
     }
 
     @WrapOperation(method = "refreshBlockList", require = 0, at = @At(value = "INVOKE",

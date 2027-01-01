@@ -1,0 +1,44 @@
+PolyFill
+Copyright (C) 2026 AtlantWorld and PolyFill contributors
+Original project: https://github.com/AtlantReborn/PolyFill
+
+PolyFill is free software licensed under the GNU General Public License,
+version 3 only (GPL-3.0-only). The full text is in the LICENSE file.
+
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU GPL, VERSION 3
+
+You may use, modify and share PolyFill, including in modpacks, as the GPL
+allows. The following terms supplement it.
+
+1. Keep the attribution (section 7(b)).
+   Every copy of PolyFill, modified or not, in source or binary form, and
+   every work based on it, must preserve:
+   a) this NOTICE file, including the copyright line and the link to the
+      original project;
+   b) the "AtlantWorld" entry in the "authors" field of fabric.mod.json, or
+      in the equivalent author metadata of the work;
+   c) the attribution to AtlantWorld and the link to the original project in
+      the README, if a README is included.
+   You may add your own names next to them.
+
+2. Point to the original (section 7(c)).
+   Do not misrepresent the origin of PolyFill or present it as your own
+   original work. Modified versions must be marked as different from the
+   original with a line such as:
+
+      Based on PolyFill by AtlantWorld
+      https://github.com/AtlantReborn/PolyFill
+      Modified by <your name>
+
+   Put this line in the mod description in fabric.mod.json (or equivalent
+   metadata) and in the README, if a README is included.
+
+3. Names and logo (sections 7(d) and 7(e)).
+   No rights are granted to the AtlantWorld name, logo or other trademarks,
+   and they may not be used to promote modified versions or to suggest that
+   AtlantWorld endorses them. The attribution required above is allowed.
+
+REQUEST (not a license condition)
+
+If you publish PolyFill or a work based on it on a download page, please
+credit AtlantWorld and link to the original project there as well.

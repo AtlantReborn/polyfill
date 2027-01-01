@@ -1,6 +1,5 @@
 name: Release
 
-# Тег v1.0.0 собирает все jar и создаёт ЧЕРНОВИК релиза: публикует его человек после проверки в игре.
 on:
   push:
     tags: ['v*']
@@ -27,7 +26,6 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      # Java 25 нужна узлу 26.1, остальным 21. Последняя в списке становится основной.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
